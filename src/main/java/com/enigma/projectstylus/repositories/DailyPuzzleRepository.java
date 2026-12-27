@@ -11,4 +11,5 @@ import java.time.LocalDate;
 public interface  DailyPuzzleRepository extends JpaRepository<DailyPuzzles, Long> {
 
     DailyPuzzles findByDate(LocalDate date);
+    void deleteByDateBefore(LocalDate cutoffDate);
 }

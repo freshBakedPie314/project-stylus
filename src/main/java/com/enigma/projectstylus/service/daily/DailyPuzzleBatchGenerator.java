@@ -6,6 +6,7 @@ import com.enigma.projectstylus.model.DailyPuzzles;
 import com.enigma.projectstylus.repositories.DailyPuzzleRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
@@ -144,4 +145,14 @@ public class DailyPuzzleBatchGenerator {
         dailyPuzzleRepository.saveAll(dailyMovieTmdbDTOList);
     }
 
+    @Scheduled(cron = "0 0 20 31 12 ?", zone = "Asia/Kolkata")
+    @Transactional
+    public void runYearlyPuzzleJob() {
+        generatePuzzleBatch(false); // generates next year's batch
+
+        // On Dec 31, 2026: deletes 2024 and older (keeps 2025, 2026, 2027)
+        // Change to LocalDate.of(LocalDate.now().getYear(), 1, 1) to delete 2025 and older instead
+        LocalDate cutoffDate = LocalDate.of(LocalDate.now().getYear() - 1, 1, 1);
+        dailyPuzzleRepository.deleteByDateBefore(cutoffDate);
+    }
 }
